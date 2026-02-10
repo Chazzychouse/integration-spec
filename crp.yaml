@@ -1,0 +1,581 @@
+openapi: 3.0.3
+info:
+  title: Customer Revenue API
+  description: API for customer revenue, companies, sites, deals, sync, and webhooks.
+  version: 1.0.0
+
+servers:
+  - url: /api
+    description: API base path (relative to host)
+
+tags:
+  - name: Companies
+    description: Company resources (HubSpot-synced)
+  - name: Deals
+    description: Deal resources (HubSpot-synced)
+  - name: Sites
+    description: Site resources (HubSpot-synced)
+  - name: ExcelImport
+    description: Excel file import (e.g. Accruer)
+  - name: Sync
+    description: HubSpot sync operations
+  - name: Webhook
+    description: Incoming webhooks (e.g. HubSpot)
+
+paths:
+  /Companies:
+    get:
+      tags: [Companies]
+      summary: Get all companies
+      operationId: getAllCompanies
+      responses:
+        '200':
+          description: List of companies
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceLayerResponseCompanyModelArray'
+        '400':
+          description: Request failed (see response body for errors)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceLayerResponseCompanyModelArray'
+
+  /Companies/active:
+    get:
+      tags: [Companies]
+      summary: Get all active companies
+      operationId: getAllActiveCompanies
+      responses:
+        '200':
+          description: List of active companies
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceLayerResponseCompanyModelArray'
+        '400':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceLayerResponseCompanyModelArray'
+
+  /Companies/details:
+    get:
+      tags: [Companies]
+      summary: Get all companies with sites
+      operationId: getAllCompaniesWithSites
+      responses:
+        '200':
+          description: List of companies with nested sites
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceLayerResponseCompanyWithSitesModelArray'
+        '400':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceLayerResponseCompanyWithSitesModelArray'
+
+  /Companies/{hubspotId}:
+    get:
+      tags: [Companies]
+      summary: Get company by HubSpot ID
+      operationId: getCompanyByHubSpotId
+      parameters:
+        - name: hubspotId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Company
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceLayerResponseCompanyModel'
+        '400':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceLayerResponseCompanyModel'
+
+  /Companies/{hubspotId}/details:
+    get:
+      tags: [Companies]
+      summary: Get company with sites by HubSpot ID
+      operationId: getCompanyWithSitesByHubSpotId
+      parameters:
+        - name: hubspotId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Company with nested sites
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceLayerResponseCompanyWithSitesModel'
+        '400':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceLayerResponseCompanyWithSitesModel'
+
+  /Deals:
+    get:
+      tags: [Deals]
+      summary: Get all deals
+      operationId: getAllDeals
+      responses:
+        '200':
+          description: List of deals
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceLayerResponseDealModelArray'
+        '400':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceLayerResponseDealModelArray'
+
+  /Deals/{hubspotId}:
+    get:
+      tags: [Deals]
+      summary: Get deal by HubSpot ID
+      operationId: getDealByHubSpotId
+      parameters:
+        - name: hubspotId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Deal
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceLayerResponseDealModel'
+        '400':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceLayerResponseDealModel'
+
+  /Sites:
+    get:
+      tags: [Sites]
+      summary: Get all sites
+      operationId: getAllSites
+      responses:
+        '200':
+          description: List of sites
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceLayerResponseSiteModelArray'
+        '400':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceLayerResponseSiteModelArray'
+
+  /Sites/active:
+    get:
+      tags: [Sites]
+      summary: Get all active sites
+      operationId: getAllActiveSites
+      responses:
+        '200':
+          description: List of active sites
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceLayerResponseSiteModelArray'
+        '400':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceLayerResponseSiteModelArray'
+
+  /Sites/details:
+    get:
+      tags: [Sites]
+      summary: Get all sites with full details
+      operationId: getAllSitesWithFullDetails
+      responses:
+        '200':
+          description: List of sites with usage, company, and deals
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceLayerResponseSiteWithFullDetailsModelArray'
+        '400':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceLayerResponseSiteWithFullDetailsModelArray'
+
+  /Sites/{hubspotId}:
+    get:
+      tags: [Sites]
+      summary: Get site by HubSpot ID
+      operationId: getSiteByHubSpotId
+      parameters:
+        - name: hubspotId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Site
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceLayerResponseSiteModel'
+        '400':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceLayerResponseSiteModel'
+
+  /Sites/{hubspotId}/details:
+    get:
+      tags: [Sites]
+      summary: Get full site details by HubSpot ID
+      operationId: getFullSiteDetailsByHubSpotId
+      parameters:
+        - name: hubspotId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Site with usage, company, and deals
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceLayerResponseSiteWithFullDetailsModel'
+        '400':
+          description: Request failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceLayerResponseSiteWithFullDetailsModel'
+
+  /ExcelImport/accruer:
+    post:
+      tags: [ExcelImport]
+      summary: Import Accruer Excel file
+      operationId: importAccruer
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Excel file (.xlsx or .xls)
+      responses:
+        '200':
+          description: Import completed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Import completed successfully. Check console/logs for details."
+        '400':
+          description: No file, empty file, or invalid format
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+        '500':
+          description: Import failed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+
+  /Sync:
+    post:
+      tags: [Sync]
+      summary: Run HubSpot sync
+      operationId: sync
+      responses:
+        '200':
+          description: Sync completed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SyncResult'
+        '500':
+          description: Sync failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SyncResult'
+
+  /Webhook/hubspot:
+    post:
+      tags: [Webhook]
+      summary: Receive HubSpot webhook events
+      operationId: receiveHubSpotWebhook
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/HubSpotEvent'
+      responses:
+        '200':
+          description: Events received (always returns 200 for webhook acknowledgment)
+
+components:
+  schemas:
+    CompanyModel:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        industry: { type: string, nullable: true }
+        mergedCompanyIds: { type: array, items: { type: string } }
+        customerStatus: { type: string }
+        archived: { type: boolean }
+        taggedForReview: { type: boolean }
+        hubSpotCreatedAt: { type: string, format: date-time }
+        hubSpotUpdatedAt: { type: string, format: date-time }
+        hubSpotArchivedAt: { type: string, format: date-time, nullable: true }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    CompanyWithSitesModel:
+      allOf:
+        - $ref: '#/components/schemas/CompanyModel'
+        - type: object
+          properties:
+            sites: { type: array, items: { $ref: '#/components/schemas/SiteModel' } }
+
+    DealModel:
+      type: object
+      properties:
+        id: { type: string }
+        siteId: { type: string }
+        agentCount: { type: integer }
+        amount: { type: number }
+        closeDate: { type: string, format: date-time }
+        dealName: { type: string }
+        dealStage: { type: string }
+        dealType: { type: string, nullable: true }
+        description: { type: string, nullable: true }
+        mergedDealIds: { type: array, items: { type: string } }
+        invoiceAmount: { type: integer }
+        invoiceDueDate: { type: string, format: date-time }
+        invoiceNumber: { type: integer }
+        invoiceRecipient: { type: string }
+        invoiceStatus: { type: string }
+        licenseType: { type: string, nullable: true }
+        poNumber: { type: string }
+        hubSpotCreatedAt: { type: string, format: date-time }
+        hubSpotUpdatedAt: { type: string, format: date-time }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    SiteModel:
+      type: object
+      properties:
+        id: { type: string }
+        companyId: { type: string }
+        siteName: { type: string, nullable: true }
+        pricingModel: { type: string, nullable: true }
+        siteStatus: { type: string, nullable: true }
+        terminationDate: { type: string, format: date-time, nullable: true }
+        renewalDate: { type: string, format: date-time, nullable: true }
+        siteAccountManager: { type: string, nullable: true }
+        salesAccountManager: { type: string, nullable: true }
+        siteLaunchDate: { type: string, format: date-time, nullable: true }
+        agentCount: { type: integer, nullable: true }
+        adjustedAgentCount: { type: integer, nullable: true }
+        licenseType: { type: string, nullable: true }
+        siteType: { type: string, nullable: true }
+        demoOrEval: { type: string, nullable: true }
+        archived: { type: boolean }
+        hubSpotCreatedAt: { type: string, format: date-time }
+        hubSpotUpdatedAt: { type: string, format: date-time }
+        hubSpotArchivedAt: { type: string, format: date-time, nullable: true }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    SiteUsageModel:
+      type: object
+      properties:
+        id: { type: integer }
+        siteId: { type: string }
+        usageType: { type: string }
+        createdAt: { type: string, format: date-time }
+
+    SiteWithFullDetailsModel:
+      allOf:
+        - $ref: '#/components/schemas/SiteModel'
+        - type: object
+          properties:
+            siteUsages: { type: array, items: { $ref: '#/components/schemas/SiteUsageModel' } }
+            company:
+              oneOf:
+                - $ref: '#/components/schemas/CompanyModel'
+                - type: 'null'
+            deals: { type: array, items: { $ref: '#/components/schemas/DealModel' } }
+
+    Information:
+      type: object
+      properties:
+        description: { type: string }
+
+    ServiceLayerResponse:
+      type: object
+      properties:
+        information: { type: array, items: { $ref: '#/components/schemas/Information' } }
+
+    ServiceLayerResponseCompanyModel:
+      allOf:
+        - $ref: '#/components/schemas/ServiceLayerResponse'
+        - type: object
+          properties:
+            data: { $ref: '#/components/schemas/CompanyModel', nullable: true }
+
+    ServiceLayerResponseCompanyModelArray:
+      allOf:
+        - $ref: '#/components/schemas/ServiceLayerResponse'
+        - type: object
+          properties:
+            data: { type: array, items: { $ref: '#/components/schemas/CompanyModel' }, nullable: true }
+
+    ServiceLayerResponseCompanyWithSitesModel:
+      allOf:
+        - $ref: '#/components/schemas/ServiceLayerResponse'
+        - type: object
+          properties:
+            data: { $ref: '#/components/schemas/CompanyWithSitesModel', nullable: true }
+
+    ServiceLayerResponseCompanyWithSitesModelArray:
+      allOf:
+        - $ref: '#/components/schemas/ServiceLayerResponse'
+        - type: object
+          properties:
+            data: { type: array, items: { $ref: '#/components/schemas/CompanyWithSitesModel' }, nullable: true }
+
+    ServiceLayerResponseDealModel:
+      allOf:
+        - $ref: '#/components/schemas/ServiceLayerResponse'
+        - type: object
+          properties:
+            data: { $ref: '#/components/schemas/DealModel', nullable: true }
+
+    ServiceLayerResponseDealModelArray:
+      allOf:
+        - $ref: '#/components/schemas/ServiceLayerResponse'
+        - type: object
+          properties:
+            data: { type: array, items: { $ref: '#/components/schemas/DealModel' }, nullable: true }
+
+    ServiceLayerResponseSiteModel:
+      allOf:
+        - $ref: '#/components/schemas/ServiceLayerResponse'
+        - type: object
+          properties:
+            data: { $ref: '#/components/schemas/SiteModel', nullable: true }
+
+    ServiceLayerResponseSiteModelArray:
+      allOf:
+        - $ref: '#/components/schemas/ServiceLayerResponse'
+        - type: object
+          properties:
+            data: { type: array, items: { $ref: '#/components/schemas/SiteModel' }, nullable: true }
+
+    ServiceLayerResponseSiteWithFullDetailsModel:
+      allOf:
+        - $ref: '#/components/schemas/ServiceLayerResponse'
+        - type: object
+          properties:
+            data: { $ref: '#/components/schemas/SiteWithFullDetailsModel', nullable: true }
+
+    ServiceLayerResponseSiteWithFullDetailsModelArray:
+      allOf:
+        - $ref: '#/components/schemas/ServiceLayerResponse'
+        - type: object
+          properties:
+            data: { type: array, items: { $ref: '#/components/schemas/SiteWithFullDetailsModel' }, nullable: true }
+
+    EntitySyncError:
+      type: object
+      properties:
+        entityId: { type: string }
+        errorMessage: { type: string }
+        context: { type: string, nullable: true }
+        occurredAt: { type: string, format: date-time }
+
+    EntitySyncResult:
+      type: object
+      properties:
+        entityType: { type: string }
+        errorMessage: { type: string, nullable: true }
+        startedAt: { type: string, format: date-time }
+        completedAt: { type: string, format: date-time }
+        created: { type: integer }
+        updated: { type: integer }
+        skipped: { type: integer }
+        errorDetails: { type: array, items: { $ref: '#/components/schemas/EntitySyncError' } }
+
+    SyncResult:
+      type: object
+      properties:
+        success: { type: boolean }
+        errorMessage: { type: string, nullable: true }
+        startedAt: { type: string, format: date-time }
+        completedAt: { type: string, format: date-time }
+        duration: { type: string, description: "TimeSpan format" }
+        entityResults: { type: object, additionalProperties: { $ref: '#/components/schemas/EntitySyncResult' } }
+        totalProcessed: { type: integer }
+        totalCreated: { type: integer }
+        totalUpdated: { type: integer }
+        totalSkipped: { type: integer }
+        totalErrors: { type: integer }
+
+    HubSpotEvent:
+      type: object
+      properties:
+        objectId: { type: integer, nullable: true, description: "Deal ID" }
+        propertyValue: { type: string, nullable: true, description: "e.g. IsClosedWon" }
